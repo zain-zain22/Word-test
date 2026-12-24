@@ -45,6 +45,24 @@ background-size:100% 200px;background-position:0 50px,0 88px,0 126px,0 164px;bac
 #dProg{stroke:#ef4444;stroke-dasharray:502;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 #dNum{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:55px;font-weight:bold;color:#ef4444}
 #dAns{font-size:90px;font-weight:bold;color:#10b981;direction:rtl;font-family:'Amiri','Traditional Arabic',serif;border-top:3px dashed #4b5563;margin-top:20px;padding-top:20px}
+/* quiz */
+#vQuiz{background:#0f172a;color:#f8fafc}
+.qcard{max-width:760px;margin:20px auto;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px 16px}
+.qcard input,.qcard select{background:#0f172a;color:#fff;border-color:#475569}
+.qtop{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.qturn{background:#f59e0b;color:#0f172a;font-weight:bold;padding:6px 14px;border-radius:999px;font-size:15px}
+.qslots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;min-height:84px;padding:14px;background:#0f172a;border:2px dashed #475569;border-radius:12px;margin:14px 0}
+.qslot{min-width:64px;height:64px;padding:0 12px;border-radius:10px;background:#1e293b;border:2px solid #38bdf8;color:#38bdf8;font-size:38px;display:flex;align-items:center;justify-content:center;font-family:'Amiri','Traditional Arabic',serif}
+.qslot.empty{border-style:dashed;border-color:#475569;color:transparent}
+.qtiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;direction:rtl;margin:18px 0}
+.qtile{min-width:72px;height:72px;padding:0 14px;border:none;border-radius:12px;background:#f8fafc;color:#0f172a;font-size:42px;font-family:'Amiri','Traditional Arabic',serif;box-shadow:0 4px 0 #94a3b8;transition:transform .1s,opacity .15s}
+.qtile:active{transform:translateY(2px)}
+.qtile.used{opacity:.25;pointer-events:none}
+.qtile.wrong{background:#ef4444;color:#fff;box-shadow:0 4px 0 #991b1b}
+.qmsg{min-height:32px;font-size:18px;font-weight:bold;margin:10px 0}
+.qscores{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.qscore{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px 12px;font-size:13px;min-width:96px}
+.qscore.active{border-color:#f59e0b;box-shadow:0 0 0 1px #f59e0b}
 /* admin */
 #vAdmin{background:#f1f5f9}
 .sec{background:#fff;border-radius:12px;padding:14px;margin:0 auto 12px;max-width:760px;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -70,6 +88,7 @@ textarea{width:100%;height:120px;font-size:18px}
 <div id="tabBar">
   <button class="tab-btn active" data-t="vPractice">🎯 പ്രാക്ടീസ്</button>
   <button class="tab-btn" data-t="vDict">✍️ കേട്ടെഴുത്ത്</button>
+  <button class="tab-btn" data-t="vQuiz">🧩 ക്വിസ്</button>
   <button class="tab-btn" data-t="vAdmin">⚙️ അഡ്മിൻ</button>
 </div>
 
@@ -134,6 +153,46 @@ textarea{width:100%;height:120px;font-size:18px}
       <button class="btn gray" onclick="dReplay()">🔊 വീണ്ടും കേൾക്കുക</button>
       <button class="btn orange" id="dPause" onclick="dPauseToggle()">⏸ Pause</button>
       <button class="btn red" onclick="finishDict()">🛑 നിർത്തുക</button>
+    </div>
+  </div>
+</div>
+
+<!-- ക്വിസ് -->
+<div class="view" id="vQuiz">
+  <h1 style="color:#fbbf24;margin:6px 0">🧩 അക്ഷര ക്വിസ്</h1>
+  <div class="qcard" id="qSetup">
+    <p style="color:#cbd5e1;margin-top:0">ശബ്ദം കേട്ട് താഴെയുള്ള അക്ഷരങ്ങൾ ശരിയായ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക. തെറ്റിയാൽ ഔട്ട് — അടുത്ത കുട്ടിക്ക് ചാൻസ്!</p>
+    <label style="color:#cbd5e1">🔢 എത്ര വാക്കുകൾ?</label><br>
+    <input type="number" id="qCount" min="1" max="500" value="15" style="width:120px;text-align:center;margin:8px 0 10px"><br>
+    <label style="color:#cbd5e1">👶 എത്ര കുട്ടികൾ?</label><br>
+    <input type="number" id="qPlayers" min="1" max="12" value="4" style="width:120px;text-align:center;margin:8px 0 10px"><br>
+    <label style="display:inline-flex;gap:8px;align-items:center;margin-bottom:14px;color:#cbd5e1"><input type="checkbox" class="hardCb" style="width:20px;height:20px" onchange="setHard(this.checked)"> 🔒 കഠിനം: ഉത്തരം അവസാനം മാത്രം കാണിക്കുക</label><br>
+    <label style="color:#cbd5e1">📑 ക്രമം</label><br>
+    <select class="ordSel" style="width:260px;margin:6px 0 12px" onchange="setOrd(this.value)"><option value="new">ഏറ്റവും പുതിയവ ആദ്യം</option><option value="old">ആദ്യം ചേർത്തവ ആദ്യം</option></select><br>
+    <div class="startBox hide" style="margin-bottom:12px"><label style="color:#cbd5e1">ഇത്രാമത്തെ വാക്ക് മുതൽ</label><br><input type="number" class="startNum" min="1" value="1" oninput="setStart(this.value)" style="width:120px;text-align:center;margin-top:6px"></div>
+    <button class="btn green" style="width:100%;max-width:300px" onclick="startQuiz()">🚀 ക്വിസ് തുടങ്ങുക</button>
+  </div>
+  <div class="qcard hide" id="qPlay">
+    <div class="qtop">
+      <span class="badge" id="qIdx" style="margin:0"></span>
+      <span class="qturn" id="qTurn">കുട്ടി 1</span>
+    </div>
+    <div class="qmsg" id="qMsg">🎧 ശബ്ദം കേട്ട് അക്ഷരങ്ങൾ തിരഞ്ഞെടുക്കുക</div>
+    <div class="qslots" id="qSlots"></div>
+    <div class="qtiles" id="qTiles"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <button class="btn" onclick="qReplay()">🔊 വീണ്ടും കേൾക്കുക</button>
+      <button class="btn orange" onclick="qSkipTurn()">⏭️ അടുത്ത കുട്ടി</button>
+      <button class="btn red" onclick="finishQuiz()">🛑 നിർത്തുക</button>
+    </div>
+    <div class="qscores" id="qScores"></div>
+  </div>
+  <div class="qcard hide" id="qEnd" style="max-width:520px">
+    <h2 style="color:#2ecc71;margin-top:0">🏆 ക്വിസ് പൂർത്തിയായി!</h2>
+    <div class="qscores" id="qFinalScores"></div>
+    <div style="margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      <button class="btn green" onclick="resetQuiz()">🔁 വീണ്ടും കളിക്കുക</button>
+      <button class="btn" onclick="goTab('vDict')">✍️ കേട്ടെഴുത്ത്</button>
     </div>
   </div>
 </div>
@@ -229,7 +288,7 @@ async function loadWords() {
 
 // ---------- ടാബുകൾ ----------
 function goTab(id) {
-  endPractice(true); endDict(true);
+  endPractice(true); endDict(true); endQuiz();
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.t === id));
   if (id === 'vAdmin') renderList();
@@ -348,7 +407,7 @@ function pPauseToggle() {
 function endPractice(silent) {
   clearInterval(P.timer); clearTimeout(P.nextT); if (P.audio) { P.audio.pause(); P.audio = null; }
   $('pGame').classList.add('hide');
-  if (!silent) resetPractice(); 
+  if (!silent) resetPractice();
 }
 function finishPractice() {
   endPractice(true); $('pSetup').classList.add('hide'); $('pEnd').classList.remove('hide');
@@ -402,6 +461,131 @@ function finishDict() { const a = D.list.slice(0, D.asked || 0); endDict(); if (
 function endDict() {
   clearInterval(D.cT); clearInterval(D.aT); clearTimeout(D.nT); D.audio.pause(); D.paused = false;
   $('dExam').classList.add('hide'); $('dSetup').classList.remove('hide');
+}
+
+// ---------- ക്വിസ് (അക്ഷരങ്ങൾ ക്രമീകരിക്കൽ + ഔട്ട് & അടുത്ത കുട്ടി) ----------
+const Q = {list: [], i: 0, asked: 0, parts: [], pos: 0, players: 4, turn: 0, scores: [], locked: false, timer: null, audio: new Audio()};
+function splitLetters(text) {
+  const clean = text.trim();
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const seg = new Intl.Segmenter('ar', {granularity: 'grapheme'});
+    return [...seg.segment(clean)].map(s => s.segment).filter(s => s.trim());
+  }
+  const m = clean.match(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF][\u064B-\u065F\u0670\u06D6-\u06ED]*/g);
+  return m && m.length ? m : [...clean].filter(c => c.trim());
+}
+function shuffleParts(arr) {
+  const items = arr.map((ch, idx) => ({ch, idx}));
+  if (items.length <= 1) return items;
+  let out = items.slice();
+  for (let attempt = 0; attempt < 8; attempt++) {
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    if (out.some((x, i) => x.idx !== i)) break;
+  }
+  return out;
+}
+function renderQuizScores(targetId) {
+  const box = $(targetId); box.innerHTML = '';
+  Q.scores.forEach((sc, idx) => {
+    const d = document.createElement('div');
+    d.className = 'qscore' + (idx === Q.turn && targetId === 'qScores' ? ' active' : '');
+    d.innerHTML = `<b>കുട്ടി ${idx + 1}</b><br><span style="color:#10b981;font-size:18px;font-weight:bold">${sc}</span>`;
+    box.appendChild(d);
+  });
+}
+async function startQuiz() {
+  const ok = (await loadWords()).filter(w => w.audio && splitLetters(w.text).length >= 2);
+  if (!ok.length) return toast('ശബ്ദമുള്ള (2+ അക്ഷരങ്ങളുള്ള) വാക്കുകൾ ഇല്ല!');
+  const n = Math.max(1, Math.min(parseInt($('qCount').value) || 15, ok.length)); $('qCount').value = n;
+  Q.players = Math.max(1, Math.min(parseInt($('qPlayers').value) || 4, 12)); $('qPlayers').value = Q.players;
+  Q.list = pick(ok, n); if (!Q.list.length) return toast('ഈ സ്ഥാനത്ത് വാക്കുകൾ ഇല്ല');
+  Q.i = 0; Q.asked = 0; Q.turn = 0; Q.scores = Array(Q.players).fill(0);
+  $('qSetup').classList.add('hide'); $('qEnd').classList.add('hide'); $('qPlay').classList.remove('hide');
+  qLoadWord();
+}
+function qPlayAudio() {
+  const w = Q.list[Q.i]; if (!w || !w.audio) return;
+  Q.audio.pause(); Q.audio.src = url(w); Q.audio.play().catch(() => {});
+}
+function qReplay() { qPlayAudio(); }
+function qLoadWord() {
+  clearTimeout(Q.timer);
+  if (Q.i >= Q.list.length) { finishQuiz(); return; }
+  const w = Q.list[Q.i]; Q.asked = Q.i + 1;
+  Q.parts = splitLetters(w.text); Q.pos = 0; Q.locked = false;
+  $('qIdx').textContent = `വാക്ക് ${Q.i + 1} / ${Q.list.length}`;
+  $('qTurn').textContent = `കുട്ടി ${Q.turn + 1} ന്റെ ചാൻസ്`;
+  $('qMsg').style.color = '#38bdf8';
+  $('qMsg').textContent = '🎧 ശബ്ദം കേട്ട് അക്ഷരങ്ങൾ ശരിയായ ക്രമത്തിൽ ക്ലിക്ക് ചെയ്യുക';
+  renderQuizScores('qScores');
+
+  const slots = $('qSlots'); slots.innerHTML = '';
+  Q.parts.forEach(() => {
+    const s = document.createElement('div'); s.className = 'qslot empty'; s.textContent = '•'; slots.appendChild(s);
+  });
+
+  const tiles = $('qTiles'); tiles.innerHTML = '';
+  shuffleParts(Q.parts).forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'qtile'; b.textContent = item.ch;
+    b.onclick = () => qPick(b, item.ch);
+    tiles.appendChild(b);
+  });
+  qPlayAudio();
+}
+function qPick(btn, ch) {
+  if (Q.locked || btn.classList.contains('used')) return;
+  const expected = Q.parts[Q.pos];
+  if (ch === expected) {
+    const slot = $('qSlots').children[Q.pos];
+    slot.textContent = ch; slot.classList.remove('empty');
+    btn.classList.add('used');
+    Q.pos++;
+    if (Q.pos === Q.parts.length) {
+      Q.locked = true;
+      Q.scores[Q.turn]++;
+      renderQuizScores('qScores');
+      $('qMsg').style.color = '#10b981';
+      $('qMsg').textContent = `✔ ശരിയാണ്! കുട്ടി ${Q.turn + 1} ന് പോയിന്റ്`;
+      Q.timer = setTimeout(() => { Q.i++; qLoadWord(); }, 1400);
+    }
+  } else {
+    Q.locked = true;
+    btn.classList.add('wrong');
+    const prevPlayer = Q.turn + 1;
+    Q.turn = (Q.turn + 1) % Q.players;
+    renderQuizScores('qScores');
+    $('qMsg').style.color = '#ef4444';
+    $('qMsg').textContent = HARD
+      ? `❌ തെറ്റി! കുട്ടി ${prevPlayer} ഔട്ട് — ഇനി കുട്ടി ${Q.turn + 1} ക്ക് ചാൻസ്`
+      : `❌ തെറ്റി! കുട്ടി ${prevPlayer} ഔട്ട് (${Q.list[Q.i].text}) — അടുത്തത് കുട്ടി ${Q.turn + 1}`;
+    Q.timer = setTimeout(() => { Q.i++; qLoadWord(); }, HARD ? 1600 : 2400);
+  }
+}
+function qSkipTurn() {
+  if (Q.locked) return;
+  Q.locked = true; clearTimeout(Q.timer);
+  Q.turn = (Q.turn + 1) % Q.players;
+  $('qMsg').style.color = '#fbbf24';
+  $('qMsg').textContent = `⏭️ അടുത്ത കുട്ടി ${Q.turn + 1} ന്റെ ചാൻസ്`;
+  Q.timer = setTimeout(() => { Q.i++; qLoadWord(); }, 900);
+}
+function finishQuiz() {
+  const askedWords = Q.list.slice(0, Q.asked || 0);
+  endQuiz();
+  $('qSetup').classList.add('hide'); $('qPlay').classList.add('hide'); $('qEnd').classList.remove('hide');
+  renderQuizScores('qFinalScores');
+  if (HARD) showAnswers(askedWords);
+}
+function endQuiz() {
+  clearTimeout(Q.timer); Q.audio.pause(); Q.locked = true;
+  $('qPlay').classList.add('hide');
+}
+function resetQuiz() {
+  endQuiz(); $('qEnd').classList.add('hide'); $('qSetup').classList.remove('hide');
 }
 
 // ---------- GitHub ----------
